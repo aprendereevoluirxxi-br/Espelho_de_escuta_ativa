@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espelho de Escuta — Treino de Percepção de Sentimentos</title>
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --surface: #ffffff;
+      --surface-soft: #eef5f3;
+      --text: #1f2d2e;
+      --muted: #5b6d70;
+      --primary: #1f7a73;
+      --primary-hover: #17615b;
+      --primary-soft: #e0f2f0;
+      --accent: #d97736;
+      --accent-soft: #fdf0e6;
+      --danger: #b93838;
+      --danger-soft: #fceaea;
+      --border: #d8e4e2;
+      --shadow: 0 8px 24px rgba(24, 52, 54, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, sans-serif;
+      background: linear-gradient(180deg, #eef6f5 0%, #f8f6f2 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Auth Screen */
+    .auth-wrap {
+      max-width: 520px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .auth-hero {
+      background: linear-gradient(135deg, #1f7a73 0%, #2c968b 100%);
+      color: #fff;
+      padding: 28px 28px 22px;
+      text-align: center;
+    }
+    .auth-hero h1 { font-size: 1.6rem; margin-bottom: 6px; letter-spacing: -0.02em; }
+    .auth-hero p { font-size: 0.95rem; opacity: 0.94; }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+    }
+    .auth-tab {
+      padding: 13px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: inset 0 -3px 0 var(--primary);
+    }
+
+    .auth-body { padding: 24px 28px 28px; }
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.96rem;
+      background: #fbfdfd;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(31, 122, 115, 0.14);
+      background: #fff;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e3eeec; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #c26528; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #f0c2c2; }
+    .btn-danger:hover { background: #f8d4d4; }
+    .btn-full { width: 100%; }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 9px; }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .alert-error { background: var(--danger-soft); color: var(--danger); border: 1px solid #f0c2c2; }
+    .alert-info { background: var(--primary-soft); color: #14544f; border: 1px solid #b8e0dc; }
+    .alert-warn { background: var(--accent-soft); color: #8c481c; border: 1px solid #f1cfb5; }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1f7a73, #2c968b);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .brand h2 { font-size: 1.05rem; line-height: 1.2; }
+    .brand span { font-size: 0.8rem; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 60px;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text); }
+
+    /* Intro Collapsible & Steps */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .edu-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fafdfc;
+    }
+    .edu-box.emotion { border-left: 4px solid var(--accent); background: #fffaf6; }
+    .edu-box.feeling { border-left: 4px solid var(--primary); background: #f4fbfa; }
+    .edu-box h4 { font-size: 0.98rem; margin-bottom: 4px; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .step-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .step-card h5 { font-size: 0.92rem; margin-bottom: 3px; }
+    .step-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      min-width: 200px;
+      height: 12px;
+      background: #e1ecea;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1f7a73, #3cb3a6);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* Two-column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Story List */
+    .story-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .story-filters input, .story-filters select {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .story-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .story-item {
+      text-align: left;
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fbfdfd;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+    .story-item:hover { background: var(--surface-soft); border-color: #a9ccc7; }
+    .story-item.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(31,122,115,0.12);
+    }
+    .story-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .story-title { font-weight: 600; font-size: 0.9rem; color: var(--text); }
+    .story-meta { font-size: 0.78rem; color: var(--muted); }
+    .badge-done {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #d7f0e6;
+      color: #166547;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Narrative Box */
+    .narrative-box {
+      background: #fafcfb;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 1.03rem;
+      line-height: 1.65;
+      margin: 12px 0;
+      transition: background 0.25s;
+    }
+    .narrative-box.speaking { background: #eaf7f5; border-left-color: var(--accent); }
+
+    .audio-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .audio-bar select {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      background: #fff;
+      max-width: 185px;
+    }
+
+    /* Wheel */
+    .wheel-layout {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 16px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    .wheel-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fbfdfd;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+    }
+    .wheel-svg-wrap svg { width: 100%; max-width: 520px; height: auto; }
+    .wheel-slice { cursor: pointer; transition: opacity 0.15s; stroke: #ffffff; stroke-width: 1.2; }
+    .wheel-slice:hover { opacity: 0.84; }
+    .wheel-slice.selected { stroke: #111827; stroke-width: 2.6; }
+    .wheel-label {
+      font-size: 8.4px;
+      font-weight: 600;
+      fill: #1f2937;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: middle;
+    }
+    .wheel-label.core { font-size: 9.8px; fill: #ffffff; font-weight: 700; }
+    .wheel-label.mid { font-size: 8px; fill: #182325; }
+    .wheel-label.outer { font-size: 6.9px; fill: #1f2d2e; }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid #b5deda;
+    }
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    /* Guide Boxes */
+    .guide-box {
+      background: #f5fbfa;
+      border: 1px solid #c3e2de;
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .guide-box h4 { color: var(--primary); margin-bottom: 6px; }
+    .guide-box ul { padding-left: 18px; margin-top: 6px; }
+    .guide-box li { margin-bottom: 4px; }
+
+    .avoid-box {
+      background: #fff7f2;
+      border: 1px solid #f0c9ad;
+      border-left: 5px solid var(--accent);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-top: 14px;
+    }
+    .avoid-box h4 { color: #9c4a16; margin-bottom: 8px; font-size: 0.96rem; }
+    .avoid-item {
+      background: #fff;
+      border: 1px solid #f3d7c2;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.89rem;
+    }
+    .avoid-item:last-child { margin-bottom: 0; }
+    .avoid-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fde4d3;
+      color: #9c4a16;
+      margin-bottom: 4px;
+    }
+
+    .final-encouragement {
+      background: linear-gradient(135deg, #e8f5f3 0%, #f7f4ec 100%);
+      border: 1px solid #c8e2de;
+      border-radius: 16px;
+      padding: 18px 20px;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.97rem;
+      color: #1c4440;
+    }
+
+    /* Admin Panel */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .admin-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .stat-card span { font-size: 0.82rem; color: var(--muted); display: block; }
+    .stat-card strong { font-size: 1.5rem; color: var(--primary); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 16px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 54px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #b7c6c8;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: "";
+      height: 22px; width: 22px; left: 4px; bottom: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider { background-color: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(24px); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { background: var(--surface-soft); color: var(--text); font-weight: 600; font-size: 0.84rem; }
+    .table-wrap { overflow-x: auto; }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-ativo { background: #d7f0e6; color: #166547; }
+    .status-bloqueado { background: var(--danger-soft); color: var(--danger); }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .wheel-layout { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .edu-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE ACESSO -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <h1>Espelho de Escuta</h1>
+        <p>Treino prático de percepção de sentimentos e respostas compreensivas para voluntários</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginParticipant" onclick="switchAuthTab('participant')">Participante</button>
+        <button class="auth-tab" id="tabLoginAdmin" onclick="switchAuthTab('admin')">Administrador (PIN)</button>
+      </div>
+
+      <div class="auth-body">
+        <div id="authAlert" class="hidden"></div>
+
+        <!-- Form Participante (Nome + E-mail, SEM SENHA) -->
+        <form id="formParticipantLogin" onsubmit="handleParticipantLogin(event)">
+          <div class="field">
+            <label for="loginName">Nome do participante</label>
+            <input type="text" id="loginName" placeholder="Digite seu nome (opcional se já cadastrado)" />
+          </div>
+          <div class="field">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" required placeholder="seunome@email.com" />
+            <div class="hint" id="emailRequirementHint"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Entrar no treinamento</button>
+        </form>
+
+        <!-- Form Admin (PIN) — sem exibir a senha inicial -->
+        <form id="formAdminLogin" class="hidden" onsubmit="handleAdminLogin(event)">
+          <div class="field">
+            <label for="adminPinInput">PIN do Administrador</label>
+            <input type="password" id="adminPinInput" inputmode="numeric" maxlength="10" required placeholder="Digite o PIN de acesso" />
+          </div>
+          <button type="submit" class="btn btn-accent btn-full">Acessar painel do administrador</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÁREA DO PARTICIPANTE -->
+  <div id="participantApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">EE</div>
+        <div>
+          <h2>Espelho de Escuta</h2>
+          <span>50 histórias simuladas para treino de voluntários</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="participantGreeting">Olá, participante</span>
+        <button class="btn btn-secondary btn-sm" onclick="exportParticipantTxt()">Exportar resumo (.txt)</button>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Bloco Educativo Inicial -->
+      <section class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h3>Antes de começar: Emoção e Sentimento</h3>
+          <button class="btn btn-secondary btn-sm" onclick="toggleEduBox()" id="toggleEduBtn">Ocultar explicação</button>
+        </div>
+        <div id="eduContent">
+          <div class="edu-grid">
+            <div class="edu-box emotion">
+              <h4>Emoção</h4>
+              <p>É uma reação mais rápida, espontânea e corporal diante de algo que acontece ou é lembrado (como aperto no peito, choro, tensão nos ombros ou sobressalto). Ela acontece primeiro e costuma durar pouco tempo.</p>
+            </div>
+            <div class="edu-box feeling">
+              <h4>Sentimento</h4>
+              <p>É a percepção consciente que permanece por mais tempo, quando a pessoa dá significado interno ao que está vivendo (como desamparo, solidão, alívio, ressentimento ou apreensão). Na escuta, acolhemos principalmente esse vivido.</p>
+            </div>
+          </div>
+
+          <h4 style="margin-top:16px; font-size:0.98rem;">Como fazer os exercícios (passo a passo)</h4>
+          <div class="steps-grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h5>Leia ou ouça a história</h5>
+              <p>Escolha uma das 50 narrativas ao lado. Use o botão de áudio se preferir escutar o relato em voz alta.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h5>Explore a roda</h5>
+              <p>Clique nos anéis da roda de sentimentos (do núcleo até o anel externo) e selecione até 3 sentimentos que ressoam no relato.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h5>Escreva sua resposta</h5>
+              <p>No espaço livre, rascunhe uma resposta compreensiva de conteúdo e de sentimentos, sem aconselhar ou julgar.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">4</div>
+              <h5>Observe o que evitar</h5>
+              <p>Leia os exemplos de respostas a serem evitadas nesta história e registre suas dúvidas para levar aos estágios práticos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <strong id="progressLabel" style="font-size:0.92rem;">0 de 50 histórias concluídas</strong>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Principal -->
+      <div class="workspace">
+        <!-- Lista de Histórias -->
+        <aside class="card">
+          <h3>Histórias Simuladas (50)</h3>
+          <div class="story-filters">
+            <input type="text" id="storySearch" placeholder="Buscar por título ou palavra..." oninput="storyPage=1; renderStoryList()" />
+            <select id="storyThemeFilter" onchange="storyPage=1; renderStoryList()">
+              <option value="todos">Todos os temas</option>
+            </select>
+            <select id="storyStatusFilter" onchange="storyPage=1; renderStoryList()">
+              <option value="todos">Todas (pendentes e concluídas)</option>
+              <option value="pendente">Apenas pendentes</option>
+              <option value="concluida">Apenas concluídas</option>
+            </select>
+          </div>
+          <div class="story-list" id="storyList"></div>
+          <div class="pagination">
+            <button class="btn btn-secondary btn-sm" onclick="changeStoryPage(-1)">Anterior</button>
+            <span id="storyPageInfo">1 / 1</span>
+            <button class="btn btn-secondary btn-sm" onclick="changeStoryPage(1)">Próxima</button>
+          </div>
+        </aside>
+
+        <!-- Área de Estudo da História Selecionada -->
+        <section>
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
+              <div>
+                <span class="pill" id="activeStoryTheme">Tema</span>
+                <h3 id="activeStoryTitle" style="margin-top:8px;">Selecione uma história</h3>
+              </div>
+              <span class="status-pill status-ativo hidden" id="activeStoryDoneBadge">Concluída</span>
+            </div>
+
+            <div class="narrative-box" id="activeStoryText"></div>
+
+            <!-- Barra de Áudio -->
+            <div class="audio-bar">
+              <button class="btn btn-primary btn-sm" onclick="playNarrativeAudio()">Ouvir história</button>
+              <button class="btn btn-secondary btn-sm" onclick="stopNarrativeAudio()">Parar</button>
+              <select id="voiceSelect" title="Voz em português"></select>
+              <select id="rateSelect" title="Velocidade da leitura">
+                <option value="0.9">0.9x (calma)</option>
+                <option value="1.0" selected>1.0x (normal)</option>
+                <option value="1.15">1.15x (ágil)</option>
+              </select>
+              <span id="audioStatus" class="hint" style="margin:0;"></span>
+            </div>
+          </div>
+
+          <!-- Roda de Sentimentos -->
+          <div class="card">
+            <h3>Roda de Sentimentos Interativa (3 níveis completos)</h3>
+            <p class="hint" style="margin-bottom:8px;">
+              Clique em qualquer fatia da roda para explorar do centro (núcleo) até o último anel (48 sentimentos). Escolha até <strong>3 sentimentos</strong> que você percebe na história.
+            </p>
+            <div class="wheel-layout">
+              <div class="wheel-svg-wrap" id="wheelContainer"></div>
+              <div>
+                <div class="edu-box" style="margin-bottom:12px;">
+                  <h4 id="wheelInfoTitle">Clique em um sentimento</h4>
+                  <p id="wheelInfoDesc" style="font-size:0.86rem; color:var(--muted);">
+                    Explore as famílias emocionais e veja uma breve descrição do sentimento antes de selecioná-lo.
+                  </p>
+                  <button class="btn btn-primary btn-sm" style="margin-top:10px;" id="addFeelingBtn" onclick="addCurrentWheelFeeling()" disabled>
+                    Adicionar sentimento
+                  </button>
+                </div>
+
+                <div>
+                  <strong style="font-size:0.9rem;">Sentimentos selecionados (<span id="selectedCount">0</span>/3):</strong>
+                  <div class="selected-chips" id="selectedChips"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laboratório de Resposta Compreensiva -->
+          <div class="card">
+            <h3>Laboratório de Resposta Compreensiva</h3>
+
+            <div class="guide-box">
+              <h4>O papel do voluntário na conversa</h4>
+              <ul>
+                <li><strong>Respostas compreensivas de conteúdo:</strong> o voluntário devolve parte do conteúdo ou um breve resumo do que a pessoa disse, estimulando que ela continue falando até conseguir se acessar e refletir sobre seus próprios sentimentos.</li>
+                <li><strong>Respostas compreensivas de sentimentos:</strong> são os sentimentos que o voluntário conseguiu compreender empaticamente e devolve durante a conversa com a outra pessoa.</li>
+              </ul>
+              <p style="margin-top:8px;">
+                <strong>Atenção à postura:</strong> não há direcionamentos, julgamentos, aconselhamentos nem perguntas investigativas. O foco da conversa é somente na <strong>Pessoa</strong>, em seus sentimentos e vivências — não no problema relatado ou em classe social, status e rótulos.
+              </p>
+              <p style="margin-top:8px;">
+                <strong>Por que se aprofundar na comunicação compreensiva dos sentimentos?</strong> Quando a pessoa percebe que seu sentimento foi realmente compreendido sem julgamento, ela se sente segura para diminuir defesas, organizar o que está vivendo por dentro e encontrar seus próprios caminhos e significados.
+              </p>
+            </div>
+
+            <div class="field">
+              <label for="contentResponseInput">Seu rascunho de resposta compreensiva de conteúdo (opcional / texto livre)</label>
+              <textarea id="contentResponseInput" rows="2" placeholder="Escreva com suas próprias palavras um breve resumo acolhedor do que a pessoa trouxe..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="feelingResponseInput">Seu rascunho de resposta compreensiva de sentimentos (texto livre)</label>
+              <textarea id="feelingResponseInput" rows="2" placeholder="Como você devolveria empaticamente os sentimentos que percebeu na narrativa?"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="supervisionNotesInput">Anotações ou dúvidas para levar à roda / supervisão</label>
+              <textarea id="supervisionNotesInput" rows="2" placeholder="Algo nessa história te chamou atenção ou gerou dúvida?"></textarea>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="saveCurrentStoryProgress()">Salvar e marcar como concluída</button>
+              <button class="btn btn-secondary" onclick="clearCurrentStoryDraft()">Limpar campos</button>
+            </div>
+            <div id="saveFeedback" class="hint" style="margin-top:8px;"></div>
+
+            <!-- Exemplos de respostas a evitar -->
+            <div class="avoid-box" id="avoidResponsesBox"></div>
+
+            <!-- Mensagem final motivadora -->
+            <div class="final-encouragement">
+              <strong>Fique tranquilo na sua jornada:</strong> você aprenderá facilmente como conversar utilizando respostas compreensivas de conteúdo e sentimentos durante os estágios práticos do treinamento. Cada escuta é um passo sereno de aprendizado.
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- PAINEL DO ADMINISTRADOR -->
+  <div id="adminApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" style="background:linear-gradient(135deg,#d97736,#e69a5c);">AD</div>
+        <div>
+          <h2>Painel do Administrador</h2>
+          <span>Controle de acesso, progresso e configurações</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" style="background:var(--accent-soft); color:#9c4a16;">Modo Administrador</span>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="admin-tabs">
+        <button class="admin-tab active" id="adminTabOverview" onclick="switchAdminTab('overview')">Visão Geral e Progressão</button>
+        <button class="admin-tab" id="adminTabUsers" onclick="switchAdminTab('users')">Gerenciar Participantes</button>
+        <button class="admin-tab" id="adminTabSettings" onclick="switchAdminTab('settings')">Configurações e PIN</button>
+      </div>
+
+      <!-- Aba 1: Visão Geral -->
+      <section id="adminPanelOverview">
+        <div class="stats-row" id="adminStatsRow"></div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+            <h3>Progressão dos Participantes</h3>
+            <button class="btn btn-primary btn-sm" onclick="exportAdminCsv()">Exportar CSV</button>
+          </div>
+          <div class="field" style="max-width:340px;">
+            <input type="text" id="adminSearchInput" placeholder="Buscar participante por nome ou e-mail..." oninput="renderAdminOverview()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Status</th>
+                  <th>Histórias concluídas</th>
+                  <th>Progresso</th>
+                  <th>Último acesso</th>
+                </tr>
+              </thead>
+              <tbody id="adminOverviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 2: Gerenciar Participantes -->
+      <section id="adminPanelUsers" class="hidden">
+        <div class="card">
+          <h3>Regra de Acesso por E-mail</h3>
+          <div class="toggle-row">
+            <div>
+              <strong id="requireEmailLabel">Exigir e-mail pré-cadastrado: ATIVADO</strong>
+              <p class="hint" style="margin-top:3px;">
+                Quando <strong>ativado</strong>, somente e-mails cadastrados e ativos podem entrar. Quando <strong>desativado</strong>, qualquer participante pode entrar informando nome e e-mail (exceto e-mails bloqueados).
+              </p>
+            </div>
+            <label class="switch" title="Ativar ou desativar obrigatoriedade de e-mail cadastrado">
+              <input type="checkbox" id="toggleRequireRegistered" onchange="handleToggleRequireRegistered(this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <h4 style="margin-bottom:10px;">Cadastrar novo participante</h4>
+          <form onsubmit="handleAdminAddUser(event)" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:10px; align-items:end;">
+            <div class="field" style="margin:0;">
+              <label for="newUserName">Nome</label>
+              <input type="text" id="newUserName" placeholder="Nome do participante" required />
+            </div>
+            <div class="field" style="margin:0;">
+              <label for="newUserEmail">E-mail</label>
+              <input type="email" id="newUserEmail" placeholder="nome@email.com" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Cadastrar</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Lista de Participantes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>E-mail</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 3: Configurações e PIN -->
+      <section id="adminPanelSettings" class="hidden">
+        <div class="card" style="max-width:540px;">
+          <h3>Alterar PIN do Administrador</h3>
+          <p class="hint" style="margin-bottom:14px;">Use um PIN numérico de 4 a 10 dígitos para proteger o acesso à área administrativa.</p>
+          <form onsubmit="handleChangeAdminPin(event)">
+            <div class="field">
+              <label for="currentAdminPin">PIN atual</label>
+              <input type="password" id="currentAdminPin" inputmode="numeric" required placeholder="Digite o PIN atual" />
+            </div>
+            <div class="field">
+              <label for="newAdminPin">Novo PIN</label>
+              <input type="password" id="newAdminPin" inputmode="numeric" minlength="4" maxlength="10" required placeholder="4 a 10 dígitos" />
+            </div>
+            <div class="field">
+              <label for="confirmAdminPin">Confirmar novo PIN</label>
+              <input type="password" id="confirmAdminPin" inputmode="numeric" minlength="4" maxlength="10" required placeholder="Repita o novo PIN" />
+            </div>
+            <button type="submit" class="btn btn-accent">Salvar novo PIN</button>
+            <div id="pinChangeMsg" class="hint" style="margin-top:8px;"></div>
+          </form>
+        </div>
+
+        <div class="card" style="max-width:540px;">
+          <h3>Backup dos Dados Locais</h3>
+          <p class="hint" style="margin-bottom:12px;">Exporte os dados salvos neste navegador em JSON ou restaure um backup anterior.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="exportBackupJson()">Baixar backup (.json)</button>
+            <label class="btn btn-secondary" style="cursor:pointer;">
+              Restaurar backup (.json)
+              <input type="file" accept=".json" style="display:none;" onchange="importBackupJson(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'espelho_de_escuta_v5';
+    const STORIES_PER_PAGE = 8;
+
+    const DEFAULT_STATE = {
+      adminPin: '1234',
+      requireRegisteredEmail: true,
+      users: [
+        { email: 'participante@email.com', name: 'Participante Exemplo', status: 'ativo', lastAccess: '' }
+      ],
+      progress: {}
+    };
+
+    const WHEEL_DATA = [
+      {
+        name: 'Tristeza',
+        color: '#4c7ea8',
+        midColor: '#7ea8cc',
+        outerColor: '#bfd7ea',
+        desc: 'Sensação de perda, peso interno ou falta de algo significativo.',
+        mids: [
+          { name: 'Desânimo', outers: ['Abatido', 'Esgotado', 'Desmotivado'] },
+          { name: 'Solidão', outers: ['Isolado', 'Desamparado', 'Esquecido'] },
+          { name: 'Luto', outers: ['Saudoso', 'Vazio'] }
+        ]
+      },
+      {
+        name: 'Raiva',
+        color: '#c95f52',
+        midColor: '#e0897e',
+        outerColor: '#f3c1ba',
+        desc: 'Energia de incômodo diante de limites ultrapassados ou injustiça percebida.',
+        mids: [
+          { name: 'Frustração', outers: ['Irritado', 'Impotente', 'Contrariado'] },
+          { name: 'Revolta', outers: ['Indignado', 'Injustiçado', 'Ressentido'] },
+          { name: 'Tensão', outers: ['Impaciente', 'Amargurado'] }
+        ]
+      },
+      {
+        name: 'Medo',
+        color: '#7a63a8',
+        midColor: '#a28fcb',
+        outerColor: '#d3c9e8',
+        desc: 'Percepção de vulnerabilidade, ameaça ou incerteza sobre o que pode acontecer.',
+        mids: [
+          { name: 'Apreensão', outers: ['Inseguro', 'Receoso', 'Aflito'] },
+          { name: 'Sobrecarga', outers: ['Oprimido', 'Pressionado', 'Vulnerável'] },
+          { name: 'Desconfiança', outers: ['Ameaçado', 'Cauteloso'] }
+        ]
+      },
+      {
+        name: 'Alegria',
+        color: '#d49a2a',
+        midColor: '#e6ba62',
+        outerColor: '#f6dfa8',
+        desc: 'Sensação de leveza, conexão, sentido ou bem-estar diante da experiência.',
+        mids: [
+          { name: 'Alívio', outers: ['Tranquilo', 'Leve', 'Sereno'] },
+          { name: 'Gratidão', outers: ['Acolhido', 'Esperançoso', 'Realizado'] },
+          { name: 'Entusiasmo', outers: ['Confiante', 'Animado'] }
+        ]
+      },
+      {
+        name: 'Surpresa',
+        color: '#2d9b8f',
+        midColor: '#69beb4',
+        outerColor: '#b5e2dc',
+        desc: 'Impacto diante de algo inesperado que quebra a rotina ou as expectativas.',
+        mids: [
+          { name: 'Espanto', outers: ['Atordoado', 'Perplexo', 'Impactado'] },
+          { name: 'Confusão', outers: ['Perdido', 'Dividido', 'Desnorteado'] },
+          { name: 'Descoberta', outers: ['Intrigado', 'Curioso'] }
+        ]
+      },
+      {
+        name: 'Aversão',
+        color: '#6b8e5a',
+        midColor: '#96b386',
+        outerColor: '#cdddc4',
+        desc: 'Movimento interno de afastamento ou desconforto com algo que não faz sentido.',
+        mids: [
+          { name: 'Desconforto', outers: ['Incomodado', 'Saturado', 'Exausto'] },
+          { name: 'Vergonha', outers: ['Constrangido', 'Culpado', 'Inadequado'] },
+          { name: 'Desgosto', outers: ['Repulsa', 'Desiludido'] }
+        ]
+      }
+    ];
+
+    const STORIES = [
+      { id:1, theme:'Família', title:'O silêncio no jantar', text:'Desde que meu filho saiu de casa para estudar fora, a mesa ficou grande demais. Meu marido liga a TV e come rápido, e eu fico ali empurrando a comida no prato sem coragem de dizer que a casa parece vazia.', avoid:[{type:'Aconselhamento', text:'"Você devia arrumar um hobby ou chamar suas amigas para jantar."'},{type:'Pergunta investigativa', text:'"Quantas vezes por semana seu filho te liga?"'}]},
+      { id:2, theme:'Trabalho', title:'Elogios só quando erro', text:'Fiz hora extra a semana inteira para entregar o relatório no prazo. Na reunião, o chefe nem mencionou meu esforço, só apontou um detalhe de formatação. Saí da sala engolindo o seco.', avoid:[{type:'Direcionamento', text:'"Da próxima vez, mande um e-mail se destacando antes da reunião."'},{type:'Minimização', text:'"Ah, chefe é assim mesmo, não liga para isso não."'}]},
+      { id:3, theme:'Solidão', title:'Sábado sem mensagens', text:'Eu olho o celular o dia todo esperando alguém perguntar como estou. Quando vejo os grupos cheios de fotos de festas, dá um aperto e eu fecho o aplicativo para não me sentir ainda mais sobrando.', avoid:[{type:'Aconselhamento', text:'"Sai um pouco, vai caminhar no parque que você conhece gente."'},{type:'Julgamento', text:'"Você também se fecha demais e não manda mensagem primeiro."'}]},
+      { id:4, theme:'Saúde e Cuidado', title:'Cuidando de quem me criou', text:'Todo mundo me elogia dizendo que sou uma filha dedicada por cuidar da minha mãe. Mas ontem, quando ela repetiu a mesma pergunta pela décima vez, eu tive vontade de chorar e sumir por uma hora. Depois me senti horrível por pensar isso.', avoid:[{type:'Julgamento / Minimização', text:'"Não pensa assim, ela é sua mãe e cuidou de você."'},{type:'Direcionamento', text:'"Vocês precisam contratar uma cuidadora urgente."'}]},
+      { id:5, theme:'Relacionamento', title:'Dormindo de costas', text:'A gente não briga mais, e acho que é isso que mais dói. Vivemos como dois colegas de apartamento dividindo contas. À noite eu viro para o lado e fico pensando onde foi que a gente se perdeu.', avoid:[{type:'Aconselhamento', text:'"Marca um jantar romântico e conversa tudo logo."'},{type:'Pergunta investigativa', text:'"Faz quanto tempo que vocês não viajam juntos?"'}]},
+      { id:6, theme:'Luto', title:'O casaco no cabide', text:'Já faz oito meses, e as pessoas já param de falar o nome dele perto de mim. Ontem fui abrir o armário e senti o cheiro do casaco que ainda está lá. Me deu uma saudade que quase não coube no peito.', avoid:[{type:'Minimização', text:'"O tempo cura tudo, logo você fica bem."'},{type:'Direcionamento', text:'"Está na hora de doar essas roupas para seguir em frente."'}]},
+      { id:7, theme:'Mudanças', title:'Aposentadoria silenciosa', text:'Trabalhei por trinta e cinco anos acordando às seis. Agora tenho o dia inteiro livre, mas fico andando de um cômodo para o outro sem saber quem eu sou fora do crachá.', avoid:[{type:'Aconselhamento', text:'"Aproveita para descansar, você trabalhou tanto!"'},{type:'Direcionamento', text:'"Procura um curso de idiomas ou trabalho manual."'}]},
+      { id:8, theme:'Autoestima', title:'A comparação constante', text:'Eu vejo todo mundo na minha idade resolvido, com casa própria, viajando, e eu ainda contando moedas no fim do mês. Às vezes evito até encontrar antigos colegas por vergonha de contar minha vida.', avoid:[{type:'Minimização', text:'"Não se compara, cada um tem seu tempo."'},{type:'Pergunta investigativa', text:'"Por que você não mudou de emprego antes?"'}]},
+      { id:9, theme:'Trabalho', title:'Medo de falhar na função nova', text:'Aceitei a promoção porque precisava do dinheiro, mas toda manhã entro na empresa com o estômago embrulhado, achando que a qualquer momento vão descobrir que eu não dou conta.', avoid:[{type:'Minimização', text:'"Se te promoveram é porque você é capaz, para com isso."'},{type:'Direcionamento', text:'"Faça uma lista de metas diárias que o medo passa."'}]},
+      { id:10, theme:'Família', title:'Expectativas dos pais', text:'Meu pai sempre sonhou que eu fizesse engenharia. Passei em outro curso e, mesmo estando feliz com a escolha, toda vez que sento perto dele sinto que decepcionei a única pessoa que eu queria orgulhar.', avoid:[{type:'Julgamento', text:'"Seu pai é muito controlador, você não deve satisfação."'},{type:'Aconselhamento', text:'"Seja firme e diga que a vida é sua."'}]},
+      { id:11, theme:'Finanças', title:'A conta que não fecha', text:'Abri o extrato bancário ontem à noite e fechei o notebook rápido. Não é só o dinheiro que falta; é o cansaço de ter que dizer "não" para as crianças o tempo inteiro.', avoid:[{type:'Direcionamento', text:'"Você precisa fazer uma planilha de gastos e cortar supérfluos."'},{type:'Pergunta investigativa', text:'"De quanto é a sua dívida total hoje?"'}]},
+      { id:12, theme:'Amizade', title:'A amiga que sumiu', text:'Sempre que ela precisou desabafar, eu larguei tudo para ouvir. Agora que fui eu quem passei por uma semana difícil, ela só visualizou meu áudio e nunca mais respondeu.', avoid:[{type:'Julgamento', text:'"Ela nunca foi sua amiga de verdade."'},{type:'Aconselhamento', text:'"Esquece essa pessoa e não mande mais mensagem."'}]},
+      { id:13, theme:'Saúde e Cuidado', title:'Esperando o resultado', text:'Fiz o exame há quatro dias e o laudo ainda não saiu. Tento me distrair assistindo filme, mas minha cabeça volta sempre para o mesmo lugar, imaginando o pior cenário.', avoid:[{type:'Minimização', text:'"Pensa positivo, não vai dar nada."'},{type:'Pergunta investigativa', text:'"Quais sintomas você estava sentindo antes do exame?"'}]},
+      { id:14, theme:'Relacionamento', title:'Desconfiança depois da mentira', text:'Ele pediu desculpas e prometeu que nunca mais ia esconder nada. Eu quis acreditar, mas toda vez que o celular dele vibra na mesa, meu corpo inteiro trava.', avoid:[{type:'Aconselhamento', text:'"Se não confia mais, melhor terminar de uma vez."'},{type:'Julgamento', text:'"Você está procurando problema onde não tem."'}]},
+      { id:15, theme:'Solidão', title:'Cidade nova', text:'Me mudei para uma cidade maior achando que seria incrível. Hoje faz três meses e eu não tenho o telefone de ninguém para tomar um café no fim de tarde.', avoid:[{type:'Direcionamento', text:'"Baixa um aplicativo de amizades ou entra numa academia."'},{type:'Minimização', text:'"Com o tempo você acostuma, é só uma fase."'}]},
+      { id:16, theme:'Família', title:'Irmãos que não ajudam', text:'Quando nossa mãe ficou doente, sobrou tudo nas minhas costas. Meus irmãos aparecem só no domingo para almoçar e ainda dão palpite no jeito que eu cuido dos remédios.', avoid:[{type:'Direcionamento', text:'"Você tem que dividir a escala na marra com eles."'},{type:'Julgamento', text:'"Que irmãos egoístas, eu não aceitaria isso."'}]},
+      { id:17, theme:'Autoestima', title:'Difícil dizer não', text:'Mais uma vez aceitei cobrir o plantão de um colega mesmo estando esgotado. Na hora não consigo recusar, e depois vou para casa furioso comigo mesmo.', avoid:[{type:'Aconselhamento', text:'"Aprende a dizer não, senão vão montar em você."'},{type:'Pergunta investigativa', text:'"Quantas vezes você já cobriu ele este mês?"'}]},
+      { id:18, theme:'Luto', title:'O aniversário sem ela', text:'Meu aniversário está chegando e eu não tenho a menor vontade de comemorar. Vai ser o primeiro ano sem ela me ligar às sete da manhã cantando parabéns.', avoid:[{type:'Direcionamento', text:'"Comemora mesmo assim, ela ia querer te ver feliz."'},{type:'Minimização', text:'"É só um dia como qualquer outro."'}]},
+      { id:19, theme:'Trabalho', title:'Demissão inesperada', text:'Entreguei doze anos da minha vida para aquela empresa. Em cinco minutos me chamaram numa salinha e disseram que meu setor foi reduzido. Voltei para casa segurando a caixa de papelão sem acreditar.', avoid:[{type:'Aconselhamento', text:'"Atualiza seu currículo hoje mesmo que logo aparece algo."'},{type:'Minimização', text:'"Foi até bom, vai ver aparece coisa melhor."'}]},
+      { id:20, theme:'Mudanças', title:'O ninho vazio', text:'Passei anos sonhando com o dia em que os filhos seriam independentes. Agora que os dois estão bem e longe, me pego limpando o quarto deles só para ficar um pouco lá dentro.', avoid:[{type:'Minimização', text:'"Que bom que eles cresceram bem, você devia estar orgulhosa."'},{type:'Direcionamento', text:'"Adota um cachorro que ajuda a preencher a casa."'}]},
+      { id:21, theme:'Relacionamento', title:'Ciúme e culpa', text:'Quando ela contou que o colega de trabalho elogiou o projeto dela, senti uma pontada absurda de ciúme. Sei que não tem motivo, e fico envergonhado de ainda reagir assim.', avoid:[{type:'Julgamento', text:'"Você precisa parar de ser tão inseguro."'},{type:'Aconselhamento', text:'"Não mostra esse ciúme para ela senão piora."'}]},
+      { id:22, theme:'Saúde e Cuidado', title:'A dor que ninguém vê', text:'Como eu não pareço doente por fora, as pessoas acham que estou exagerando quando digo que não tenho força para sair da cama. É muito cansativo ter que provar que dói.', avoid:[{type:'Minimização', text:'"Tenta sair de casa, o ar livre ajuda."'},{type:'Pergunta investigativa', text:'"Você já passou em outro especialista?"'}]},
+      { id:23, theme:'Família', title:'A briga no almoço de domingo', text:'Falei uma frase sem maldade e meu irmão virou a mesa gritando comigo na frente de todo mundo. Ninguém me defendeu, e agora não sei se volto lá tão cedo.', avoid:[{type:'Direcionamento', text:'"Esfria a cabeça e manda uma mensagem se desculpando."'},{type:'Julgamento', text:'"Sua família é muito tóxica."'}]},
+      { id:24, theme:'Autoestima', title:'Medo de envelhecer', text:'Olhei no espelho hoje e demorei a me reconhecer. Não são só as rugas; é o medo de perder espaço e deixar de ser ouvido pelas pessoas mais jovens.', avoid:[{type:'Minimização', text:'"Imagina, você está ótimo para a sua idade!"'},{type:'Aconselhamento', text:'"Faz uma viagem para espairecer."'}]},
+      { id:25, theme:'Solidão', title:'Rodeado de gente', text:'Trabalho num escritório cheio, vou em almoço de família, mas quase ninguém sabe o que se passa de verdade aqui dentro. É estranho se sentir sozinho no meio de tanta conversa.', avoid:[{type:'Direcionamento', text:'"Começa a se abrir mais com seus colegas."'},{type:'Pergunta investigativa', text:'"Você não tem nenhum amigo próximo no trabalho?"'}]},
+      { id:26, theme:'Finanças', title:'O negócio que não deu certo', text:'Coloquei todas as economias naquela pequena loja. Fechar as portas na semana passada foi como enterrar um sonho de anos, e ainda tenho vergonha de contar aos vizinhos.', avoid:[{type:'Minimização', text:'"Errar faz parte, todo empreendedor passa por isso."'},{type:'Direcionamento', text:'"Vende o que sobrou e procura um emprego fixo."'}]},
+      { id:27, theme:'Amizade', title:'Mudança de valores', text:'Éramos inseparáveis na faculdade, mas hoje quando nos encontramos parece que falamos línguas diferentes. Fico triste de perceber que a amizade esfriou sem nenhuma briga.', avoid:[{type:'Aconselhamento', text:'"Insiste um pouco mais, chama ele para sair."'},{type:'Minimização', text:'"Normal, as pessoas mudam mesmo."'}]},
+      { id:28, theme:'Mudanças', title:'Começar de novo aos cinquenta', text:'Me separei depois de vinte e dois anos e voltei a morar num apartamento pequeno. Às vezes acho libertador, e cinco minutos depois bate um pavor de recomeçar tudo sozinho.', avoid:[{type:'Direcionamento', text:'"Foca nos lados positivos dessa nova fase."'},{type:'Pergunta investigativa', text:'"Como ficou a divisão das coisas?"'}]},
+      { id:29, theme:'Trabalho', title:'Cansaço que não passa', text:'Dormi dez horas seguidas no domingo e acordei exausto do mesmo jeito. Segunda-feira de manhã eu olho para o computador e parece que não tenho mais energia nem para responder um e-mail.', avoid:[{type:'Aconselhamento', text:'"Você precisa tirar férias ou tomar vitaminas."'},{type:'Pergunta investigativa', text:'"Quantas horas por dia você anda trabalhando?"'}]},
+      { id:30, theme:'Saúde e Cuidado', title:'O diagnóstico novo', text:'O médico explicou tudo com calma, mas eu saí do consultório meio no automático. Só agora, em casa, que a ficha começou a cair sobre tudo o que vai mudar na minha rotina.', avoid:[{type:'Minimização', text:'"Hoje em dia tem tratamento para tudo."'},{type:'Direcionamento', text:'"Organize seus horários de remédio desde já."'}]},
+      { id:31, theme:'Família', title:'O filho que parou de conversar', text:'Ele era super carinhoso, me contava tudo da escola. Agora entra no quarto, fecha a porta e só responde "tudo bem" com a voz seca. Fico sem saber se errei em alguma coisa.', avoid:[{type:'Minimização', text:'"É fase da adolescência, logo passa."'},{type:'Direcionamento', text:'"Tira o celular dele até ele conversar com você."'}]},
+      { id:32, theme:'Relacionamento', title:'Esperando o pedido de desculpas', text:'Faz três dias que discutimos e ele age como se nada tivesse acontecido. Me dói mais esse fingimento de normalidade do que a própria briga.', avoid:[{type:'Aconselhamento', text:'"Senta e exige um pedido de desculpas."'},{type:'Julgamento', text:'"Ele é muito orgulhoso e imaturo."'}]},
+      { id:33, theme:'Autoestima', title:'Quando elogiam e eu não acredito', text:'Minha equipe me parabenizou pela apresentação, mas na minha cabeça eu só ficava repetindo que foi sorte e que na próxima eu vou estragar tudo.', avoid:[{type:'Minimização', text:'"Que bobagem, você mandou super bem!"'},{type:'Direcionamento', text:'"Anota seus elogios num caderno para acreditar."'}]},
+      { id:34, theme:'Luto', title:'O pet que se foi', text:'Algumas pessoas riram quando pedi folga para me despedir do meu cachorro. Foram treze anos comigo todo dia, e chegar em casa sem ouvir as patinhas no chão está sendo muito difícil.', avoid:[{type:'Minimização', text:'"Ah, mas era só um cachorrinho."'},{type:'Aconselhamento', text:'"Adota outro logo que a tristeza passa."'}]},
+      { id:35, theme:'Solidão', title:'Feriado prolongado', text:'Quando chega feriado e todo mundo pergunta "vai viajar para onde?", eu invento que vou descansar em casa. A verdade é que não tinha ninguém para ir junto.', avoid:[{type:'Direcionamento', text:'"Viaja sozinho mesmo, é ótimo!"'},{type:'Pergunta investigativa', text:'"Por que você não convidou algum primo?"'}]},
+      { id:36, theme:'Trabalho', title:'A injustiça da promoção', text:'Treinei o colega novo por meses, passei tudo que eu sabia. Hoje anunciaram que ele virou o supervisor da área e ninguém sequer conversou comigo.', avoid:[{type:'Julgamento', text:'"Essa empresa não presta, pede demissão."'},{type:'Aconselhamento', text:'"Vai lá no RH reclamar agora."'}]},
+      { id:37, theme:'Mudanças', title:'A casa vendida', text:'Tivemos que vender a casa onde cresci porque estava cara demais para manter. Quando entreguei as chaves na imobiliária, senti como se estivesse deixando uma parte da minha história para trás.', avoid:[{type:'Minimização', text:'"É só tijolo, o que importa é a família."'},{type:'Direcionamento', text:'"Pensa que o novo apartamento dá menos trabalho."'}]},
+      { id:38, theme:'Finanças', title:'Pedindo ajuda pela primeira vez', text:'Sempre fui o que ajudava todo mundo na família. Ontem tive que engolir o orgulho e pedir dinheiro emprestado para o meu irmão pagar a conta de luz.', avoid:[{type:'Minimização', text:'"Não tem vergonha nisso, todo mundo precisa um dia."'},{type:'Pergunta investigativa', text:'"Em quantas parcelas você vai pagar ele?"'}]},
+      { id:39, theme:'Saúde e Cuidado', title:'Insônia na madrugada', text:'Às três da manhã o silêncio da casa parece amplificar tudo. Eu olho o teto tentando desligar os pensamentos, mas quando percebo já está clareando e eu não dormi nada.', avoid:[{type:'Direcionamento', text:'"Toma um chá de camomila e larga o celular."'},{type:'Pergunta investigativa', text:'"Há quantos dias você está dormindo mal?"'}]},
+      { id:40, theme:'Amizade', title:'A piada que machucou', text:'No churrasco, meu amigo fez uma piada sobre o meu peso e todo mundo riu. Eu ri junto para não estragar o clima, mas passei o resto da tarde querendo sumir.', avoid:[{type:'Aconselhamento', text:'"Manda mensagem dando uma bronca nele."'},{type:'Minimização', text:'"Ele só estava brincando, não leva pro coração."'}]},
+      { id:41, theme:'Família', title:'Saudade de casa', text:'Moro em outro estado há dois anos por causa do trabalho. Quando minha mãe mandou foto do bolo de fubá no domingo, me deu um nó na garganta que durou o dia inteiro.', avoid:[{type:'Minimização', text:'"Faz uma chamada de vídeo que mata a saudade."'},{type:'Direcionamento', text:'"Tenta pedir transferência para voltar."'}]},
+      { id:42, theme:'Relacionamento', title:'Planos diferentes', text:'Eu sonho em ter uma vida tranquila e construir uma família, mas ele só quer saber de mudar de país a cada ano. Tenho medo de abrir mão de mim para caber nos planos dele.', avoid:[{type:'Direcionamento', text:'"Cada um tem que seguir seu caminho se não combina."'},{type:'Pergunta investigativa', text:'"Vocês já conversaram sobre datas?"'}]},
+      { id:43, theme:'Autoestima', title:'Recomeçar os estudos', text:'Voltei para a faculdade depois dos quarenta e me sinto deslocado no meio de tanta gente nova. Quando erro uma resposta na aula, meu rosto queima de vergonha.', avoid:[{type:'Minimização', text:'"Idade não importa nada, relaxa!"'},{type:'Direcionamento', text:'"Senta na frente e estuda o dobro."'}]},
+      { id:44, theme:'Luto', title:'O sonho que não veio', text:'Tentamos engravidar por anos e ontem resolvemos parar os tratamentos. É um luto estranho, porque a gente chora por alguém que nunca chegou a existir no mundo físico.', avoid:[{type:'Minimização', text:'"Quem sabe vocês adotam mais para frente?"'},{type:'Aconselhamento', text:'"Agora aproveitem para viajar bastante."'}]},
+      { id:45, theme:'Trabalho', title:'Trabalhar sem sentido', text:'Meu salário é bom e todo mundo inveja meu cargo, mas eu acordo sem vontade nenhuma de ligar o computador. Parece que estou trocando meus dias por algo que não me toca em nada.', avoid:[{type:'Julgamento', text:'"Tanta gente desempregada e você reclamando."'},{type:'Direcionamento', text:'"Começa a empreender nas horas vagas."'}]},
+      { id:46, theme:'Solidão', title:'A primeira noite sozinho', text:'Depois de anos dividindo o apartamento, hoje é a primeira noite que entro e não tem nenhum sapato na porta nem luz acesa na cozinha. O silêncio chega a dar eco.', avoid:[{type:'Aconselhamento', text:'"Liga a TV ou põe uma música bem alta."'},{type:'Minimização', text:'"Logo você se acostuma e vai até gostar."'}]},
+      { id:47, theme:'Mudanças', title:'A cidade que cresceu', text:'Voltei ao bairro onde brinquei na infância e derrubaram todas as árvores e a pracinha. Sei que é coisa boba, mas fiquei parado olhando os prédios com uma tristeza enorme.', avoid:[{type:'Minimização', text:'"O progresso é assim mesmo, não adianta ficar triste."'},{type:'Pergunta investigativa', text:'"Faz quanto tempo que você não ia lá?"'}]},
+      { id:48, theme:'Finanças', title:'O medo de perder a casa', text:'Com o atraso no pagamento de dois clientes, já estou com duas parcelas do financiamento vencidas. Cada vez que toca o interfone meu coração dispara achando que é cobrança.', avoid:[{type:'Direcionamento', text:'"Tenta renegociar no banco ainda esta semana."'},{type:'Pergunta investigativa', text:'"Você não tem nenhuma reserva de emergência?"'}]},
+      { id:49, theme:'Saúde e Cuidado', title:'A culpa de descansar', text:'Quando finalmente tiro um domingo para não fazer nada, fico inquieto o tempo todo, me sentindo preguiçoso por não estar resolvendo pendências da casa ou do trabalho.', avoid:[{type:'Minimização', text:'"Você trabalha muito, merece descansar!"'},{type:'Direcionamento', text:'"Faça uma lista na sexta para relaxar no domingo."'}]},
+      { id:50, theme:'Amizade', title:'O segredo guardado', text:'Um amigo muito próximo me contou algo grave e pediu para eu não dizer a ninguém. Estou carregando esse peso há dias, sem saber como apoiá-lo e sem ter com quem dividir o que senti.', avoid:[{type:'Direcionamento', text:'"Você devia contar para a família dele logo."'},{type:'Pergunta investigativa', text:'"O que exatamente ele te contou?"'}]}
+    ];
+
+    let state = loadState();
+    let currentUser = null;
+    let activeStoryId = 1;
+    let storyPage = 1;
+    let currentWheelFeeling = null;
+    let selectedFeelings = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          adminPin: parsed.adminPin || '1234',
+          requireRegisteredEmail: typeof parsed.requireRegisteredEmail === 'boolean' ? parsed.requireRegisteredEmail : true,
+          users: Array.isArray(parsed.users) ? parsed.users : structuredClone(DEFAULT_STATE.users),
+          progress: parsed.progress || {}
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* Auth UI */
+    function switchAuthTab(tab) {
+      document.getElementById('tabLoginParticipant').classList.toggle('active', tab === 'participant');
+      document.getElementById('tabLoginAdmin').classList.toggle('active', tab === 'admin');
+      document.getElementById('formParticipantLogin').classList.toggle('hidden', tab !== 'participant');
+      document.getElementById('formAdminLogin').classList.toggle('hidden', tab !== 'admin');
+      hideAuthAlert();
+    }
+
+    function showAuthAlert(msg, type = 'error') {
+      const el = document.getElementById('authAlert');
+      el.className = 'alert ' + (type === 'error' ? 'alert-error' : type === 'info' ? 'alert-info' : 'alert-warn');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideAuthAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    function updateEmailRequirementHint() {
+      const hint = document.getElementById('emailRequirementHint');
+      if (state.requireRegisteredEmail) {
+        hint.textContent = 'Acesso liberado apenas para e-mails pré-cadastrados pelo administrador.';
+      } else {
+        hint.textContent = 'Acesso aberto: informe seu nome e qualquer e-mail válido para entrar.';
+      }
+    }
+
+    function handleParticipantLogin(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById('loginName').value.trim();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showAuthAlert('Informe um e-mail válido.');
+        return;
+      }
+
+      let user = state.users.find(u => u.email.toLowerCase() === email);
+
+      if (user && user.status === 'bloqueado') {
+        showAuthAlert('Este e-mail foi bloqueado pelo administrador. Entre em contato com a coordenação do grupo.');
+        return;
+      }
+
+      if (!user) {
+        if (state.requireRegisteredEmail) {
+          showAuthAlert('Este e-mail ainda não está cadastrado. Solicite a liberação ao administrador.');
+          return;
+        }
+        user = {
+          email,
+          name: nameInput || email.split('@')[0],
+          status: 'ativo',
+          lastAccess: new Date().toLocaleString('pt-BR')
+        };
+        state.users.push(user);
+      } else {
+        if (nameInput) user.name = nameInput;
+        user.lastAccess = new Date().toLocaleString('pt-BR');
+      }
+
+      saveState();
+      currentUser = { email: user.email, name: user.name || user.email.split('@')[0], role: 'participant' };
+      openParticipantApp();
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin !== String(state.adminPin)) {
+        showAuthAlert('PIN incorreto. Tente novamente.');
+        return;
+      }
+      currentUser = { email: 'admin@exemplo.com', name: 'Administrador', role: 'admin' };
+      document.getElementById('adminPinInput').value = '';
+      openAdminApp();
+    }
+
+    function logout() {
+      stopNarrativeAudio();
+      currentUser = null;
+      document.getElementById('participantApp').classList.add('hidden');
+      document.getElementById('adminApp').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      hideAuthAlert();
+      updateEmailRequirementHint();
+    }
+
+    /* Participant App */
+    function openParticipantApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('adminApp').classList.add('hidden');
+      document.getElementById('participantApp').classList.remove('hidden');
+      document.getElementById('participantGreeting').textContent = `Olá, ${currentUser.name}`;
+      populateThemeFilter();
+      initVoices();
+      renderWheel();
+      renderStoryList();
+      selectStory(activeStoryId);
+      updateProgressUI();
+    }
+
+    function toggleEduBox() {
+      const box = document.getElementById('eduContent');
+      const btn = document.getElementById('toggleEduBtn');
+      const isHidden = box.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Mostrar explicação' : 'Ocultar explicação';
+    }
+
+    function populateThemeFilter() {
+      const sel = document.getElementById('storyThemeFilter');
+      if (sel.options.length > 1) return;
+      const themes = [...new Set(STORIES.map(s => s.theme))].sort();
+      themes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        sel.appendChild(opt);
+      });
+    }
+
+    function getUserProgressMap(email) {
+      if (!state.progress[email]) state.progress[email] = {};
+      return state.progress[email];
+    }
+
+    function getFilteredStories() {
+      const q = document.getElementById('storySearch').value.trim().toLowerCase();
+      const theme = document.getElementById('storyThemeFilter').value;
+      const status = document.getElementById('storyStatusFilter').value;
+      const prog = getUserProgressMap(currentUser.email);
+
+      return STORIES.filter(s => {
+        const matchQ = !q || s.title.toLowerCase().includes(q) || s.text.toLowerCase().includes(q) || s.theme.toLowerCase().includes(q);
+        const matchTheme = theme === 'todos' || s.theme === theme;
+        const done = !!(prog[s.id] && prog[s.id].done);
+        const matchStatus = status === 'todos' || (status === 'concluida' ? done : !done);
+        return matchQ && matchTheme && matchStatus;
+      });
+    }
+
+    function renderStoryList() {
+      const list = document.getElementById('storyList');
+      const filtered = getFilteredStories();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / STORIES_PER_PAGE));
+      if (storyPage > totalPages) storyPage = totalPages;
+      const start = (storyPage - 1) * STORIES_PER_PAGE;
+      const pageItems = filtered.slice(start, start + STORIES_PER_PAGE);
+      const prog = getUserProgressMap(currentUser.email);
+
+      list.innerHTML = '';
+      if (pageItems.length === 0) {
+        list.innerHTML = '<div class="hint" style="padding:12px;">Nenhuma história encontrada para esse filtro.</div>';
+      } else {
+        pageItems.forEach(s => {
+          const isDone = !!(prog[s.id] && prog[s.id].done);
+          const btn = document.createElement('button');
+          btn.className = 'story-item' + (s.id === activeStoryId ? ' active' : '');
+          btn.onclick = () => selectStory(s.id);
+          btn.innerHTML = `
+            <div class="story-item-top">
+              <span class="story-title">#${s.id} · ${s.title}</span>
+              ${isDone ? '<span class="badge-done">OK</span>' : ''}
+            </div>
+            <div class="story-meta">${s.theme}</div>
+          `;
+          list.appendChild(btn);
+        });
+      }
+      document.getElementById('storyPageInfo').textContent = `${storyPage} / ${totalPages} (${filtered.length})`;
+    }
+
+    function changeStoryPage(delta) {
+      const filtered = getFilteredStories();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / STORIES_PER_PAGE));
+      storyPage = Math.min(totalPages, Math.max(1, storyPage + delta));
+      renderStoryList();
+    }
+
+    function selectStory(id) {
+      stopNarrativeAudio();
+      activeStoryId = id;
+      const story = STORIES.find(s => s.id === id) || STORIES[0];
+      const prog = getUserProgressMap(currentUser.email)[story.id] || {};
+
+      document.getElementById('activeStoryTheme').textContent = `História #${story.id} · ${story.theme}`;
+      document.getElementById('activeStoryTitle').textContent = story.title;
+      document.getElementById('activeStoryText').textContent = story.text;
+      document.getElementById('activeStoryDoneBadge').classList.toggle('hidden', !prog.done);
+
+      selectedFeelings = Array.isArray(prog.feelings) ? [...prog.feelings] : [];
+      document.getElementById('contentResponseInput').value = prog.contentResp || '';
+      document.getElementById('feelingResponseInput').value = prog.feelingResp || '';
+      document.getElementById('supervisionNotesInput').value = prog.notes || '';
+      document.getElementById('saveFeedback').textContent = '';
+
+      renderSelectedChips();
+      renderAvoidBox(story);
+      renderStoryList();
+      highlightSelectedWheelSlices();
+    }
+
+    function renderAvoidBox(story) {
+      const box = document.getElementById('avoidResponsesBox');
+      const feelingsText = selectedFeelings.length ? selectedFeelings.join(', ') : 'o sentimento vivido pela pessoa';
+      const itemsHtml = story.avoid.map(a => `
+        <div class="avoid-item">
+          <span class="avoid-tag">Evitar: ${a.type}</span>
+          <div>${a.text}</div>
+        </div>
+      `).join('');
+
+      box.innerHTML = `
+        <h4>Exemplos de respostas a serem evitadas nesta história</h4>
+        <p class="hint" style="margin-bottom:10px;">
+          Observe como as frases abaixo tiram o foco de <strong>${feelingsText}</strong> e levam para conselhos, direcionamentos ou investigações:
+        </p>
+        ${itemsHtml}
+      `;
+    }
+
+    function saveCurrentStoryProgress() {
+      const story = STORIES.find(s => s.id === activeStoryId);
+      if (!story) return;
+      const progMap = getUserProgressMap(currentUser.email);
+      progMap[story.id] = {
+        feelings: [...selectedFeelings],
+        contentResp: document.getElementById('contentResponseInput').value.trim(),
+        feelingResp: document.getElementById('feelingResponseInput').value.trim(),
+        notes: document.getElementById('supervisionNotesInput').value.trim(),
+        done: true,
+        updatedAt: new Date().toLocaleString('pt-BR')
+      };
+      saveState();
+      document.getElementById('activeStoryDoneBadge').classList.remove('hidden');
+      document.getElementById('saveFeedback').textContent = 'Registro salvo e história marcada como concluída.';
+      updateProgressUI();
+      renderStoryList();
+    }
+
+    function clearCurrentStoryDraft() {
+      selectedFeelings = [];
+      document.getElementById('contentResponseInput').value = '';
+      document.getElementById('feelingResponseInput').value = '';
+      document.getElementById('supervisionNotesInput').value = '';
+      renderSelectedChips();
+      highlightSelectedWheelSlices();
+      renderAvoidBox(STORIES.find(s => s.id === activeStoryId));
+      document.getElementById('saveFeedback').textContent = 'Campos limpos.';
+    }
+
+    function updateProgressUI() {
+      const prog = getUserProgressMap(currentUser.email);
+      const doneCount = STORIES.filter(s => prog[s.id] && prog[s.id].done).length;
+      const pct = Math.round((doneCount / STORIES.length) * 100);
+      document.getElementById('progressLabel').textContent = `${doneCount} de ${STORIES.length} histórias concluídas (${pct}%)`;
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+    }
+
+    /* Wheel SVG */
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function arcPath(cx, cy, rIn, rOut, startAngle, endAngle) {
+      const p1 = polarToCartesian(cx, cy, rOut, startAngle);
+      const p2 = polarToCartesian(cx, cy, rOut, endAngle);
+      const p3 = polarToCartesian(cx, cy, rIn, endAngle);
+      const p4 = polarToCartesian(cx, cy, rIn, startAngle);
+      const large = endAngle - startAngle > 180 ? 1 : 0;
+      return `M ${p1.x} ${p1.y} A ${rOut} ${rOut} 0 ${large} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rIn} ${rIn} 0 ${large} 0 ${p4.x} ${p4.y} Z`;
+    }
+
+    function renderWheel() {
+      const container = document.getElementById('wheelContainer');
+      const cx = 260, cy = 260;
+      const rCoreIn = 26, rCoreOut = 88;
+      const rMidIn = 88, rMidOut = 160;
+      const rOuterIn = 160, rOuterOut = 248;
+
+      const totalOuter = WHEEL_DATA.reduce((acc, f) => acc + f.mids.reduce((a, m) => a + m.outers.length, 0), 0);
+      const unitAngle = 360 / totalOuter;
+      let cursor = 0;
+
+      let svg = `<svg viewBox="0 0 520 520" aria-label="Roda de Sentimentos">`;
+      WHEEL_DATA.forEach(core => {
+        const coreCount = core.mids.reduce((a, m) => a + m.outers.length, 0);
+        const coreStart = cursor;
+        const coreEnd = cursor + coreCount * unitAngle;
+        const coreMidAngle = (coreStart + coreEnd) / 2;
+        const cPos = polarToCartesian(cx, cy, (rCoreIn + rCoreOut) / 2, coreMidAngle);
+
+        svg += `<path class="wheel-slice" data-feeling="${core.name}" d="${arcPath(cx, cy, rCoreIn, rCoreOut, coreStart, coreEnd)}" fill="${core.color}" onclick="inspectFeeling('${core.name}', '${core.desc.replace(/'/g, "\\'")}')" />`;
+        svg += `<text class="wheel-label core" x="${cPos.x}" y="${cPos.y}" transform="rotate(${coreMidAngle - 90 > 90 && coreMidAngle - 90 < 270 ? coreMidAngle + 90 : coreMidAngle - 90}, ${cPos.x}, ${cPos.y})">${core.name}</text>`;
+
+        let midCursor = coreStart;
+        core.mids.forEach(mid => {
+          const midStart = midCursor;
+          const midEnd = midCursor + mid.outers.length * unitAngle;
+          const midAngle = (midStart + midEnd) / 2;
+          const mPos = polarToCartesian(cx, cy, (rMidIn + rMidOut) / 2, midAngle);
+
+          svg += `<path class="wheel-slice" data-feeling="${mid.name}" d="${arcPath(cx, cy, rMidIn, rMidOut, midStart, midEnd)}" fill="${core.midColor}" onclick="inspectFeeling('${mid.name}', 'Matiz ligado a ${core.name}: ${core.desc.replace(/'/g, "\\'")}')" />`;
+          svg += `<text class="wheel-label mid" x="${mPos.x}" y="${mPos.y}" transform="rotate(${midAngle - 90 > 90 && midAngle - 90 < 270 ? midAngle + 90 : midAngle - 90}, ${mPos.x}, ${mPos.y})">${mid.name}</text>`;
+
+          let outCursor = midStart;
+          mid.outers.forEach(outer => {
+            const outStart = outCursor;
+            const outEnd = outCursor + unitAngle;
+            const outAngle = (outStart + outEnd) / 2;
+            const oPos = polarToCartesian(cx, cy, (rOuterIn + rOuterOut) / 2, outAngle);
+            const rot = (outAngle > 180) ? outAngle + 90 : outAngle - 90;
+
+            svg += `<path class="wheel-slice" data-feeling="${outer}" d="${arcPath(cx, cy, rOuterIn, rOuterOut, outStart, outEnd)}" fill="${core.outerColor}" onclick="inspectFeeling('${outer}', 'Sentimento específico dentro de ${mid.name} (${core.name}).')" />`;
+            svg += `<text class="wheel-label outer" x="${oPos.x}" y="${oPos.y}" transform="rotate(${rot}, ${oPos.x}, ${oPos.y})">${outer}</text>`;
+            outCursor = outEnd;
+          });
+          midCursor = midEnd;
+        });
+
+        cursor = coreEnd;
+      });
+      svg += `<circle cx="${cx}" cy="${cy}" r="25" fill="#ffffff" stroke="#d8e4e2" />`;
+      svg += `</svg>`;
+      container.innerHTML = svg;
+      highlightSelectedWheelSlices();
+    }
+
+    function inspectFeeling(name, desc) {
+      currentWheelFeeling = name;
+      document.getElementById('wheelInfoTitle').textContent = name;
+      document.getElementById('wheelInfoDesc').textContent = desc;
+      document.getElementById('addFeelingBtn').disabled = false;
+    }
+
+    function addCurrentWheelFeeling() {
+      if (!currentWheelFeeling) return;
+      if (selectedFeelings.includes(currentWheelFeeling)) return;
+      if (selectedFeelings.length >= 3) {
+        alert('Você pode selecionar até 3 sentimentos por história. Remova um para adicionar outro.');
+        return;
+      }
+      selectedFeelings.push(currentWheelFeeling);
+      renderSelectedChips();
+      highlightSelectedWheelSlices();
+      renderAvoidBox(STORIES.find(s => s.id === activeStoryId));
+    }
+
+    function removeSelectedFeeling(name) {
+      selectedFeelings = selectedFeelings.filter(f => f !== name);
+      renderSelectedChips();
+      highlightSelectedWheelSlices();
+      renderAvoidBox(STORIES.find(s => s.id === activeStoryId));
+    }
+
+    function renderSelectedChips() {
+      const wrap = document.getElementById('selectedChips');
+      document.getElementById('selectedCount').textContent = selectedFeelings.length;
+      if (selectedFeelings.length === 0) {
+        wrap.innerHTML = '<span class="hint">Nenhum selecionado ainda.</span>';
+        return;
+      }
+      wrap.innerHTML = selectedFeelings.map(f => `
+        <span class="chip">${f} <button type="button" onclick="removeSelectedFeeling('${f}')" aria-label="Remover ${f}">×</button></span>
+      `).join('');
+    }
+
+    function highlightSelectedWheelSlices() {
+      document.querySelectorAll('.wheel-slice').forEach(el => {
+        el.classList.toggle('selected', selectedFeelings.includes(el.dataset.feeling));
+      });
+    }
+
+    /* Audio (Web Speech API) */
+    let availableVoices = [];
+    function initVoices() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('audioStatus').textContent = 'Seu navegador não suporta leitura em voz alta.';
+        return;
+      }
+      const load = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        availableVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+        if (!availableVoices.length) availableVoices = voices;
+        const sel = document.getElementById('voiceSelect');
+        sel.innerHTML = '';
+        availableVoices.forEach((v, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = `${v.name} (${v.lang})`;
+          sel.appendChild(opt);
+        });
+      };
+      load();
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+
+    function playNarrativeAudio() {
+      if (!('speechSynthesis' in window)) return;
+      stopNarrativeAudio();
+      const story = STORIES.find(s => s.id === activeStoryId);
+      if (!story) return;
+
+      const utter = new SpeechSynthesisUtterance(story.text);
+      utter.lang = 'pt-BR';
+      utter.rate = parseFloat(document.getElementById('rateSelect').value || '1');
+      const vIdx = document.getElementById('voiceSelect').value;
+      if (availableVoices[vIdx]) utter.voice = availableVoices[vIdx];
+
+      const box = document.getElementById('activeStoryText');
+      const status = document.getElementById('audioStatus');
+      utter.onstart = () => {
+        box.classList.add('speaking');
+        status.textContent = 'Lendo história...';
+      };
+      utter.onend = () => {
+        box.classList.remove('speaking');
+        status.textContent = '';
+      };
+      utter.onerror = () => {
+        box.classList.remove('speaking');
+        status.textContent = 'Áudio indisponível neste modo de prévia; baixe o HTML para ouvir no navegador.';
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopNarrativeAudio() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('activeStoryText').classList.remove('speaking');
+      const status = document.getElementById('audioStatus');
+      if (status) status.textContent = '';
+    }
+
+    function exportParticipantTxt() {
+      const prog = getUserProgressMap(currentUser.email);
+      let txt = `RESUMO DE TREINAMENTO — ESPELHO DE ESCUTA\n`;
+      txt += `Participante: ${currentUser.name} (${currentUser.email})\n`;
+      txt += `Data: ${new Date().toLocaleString('pt-BR')}\n`;
+      txt += `==============================================\n\n`;
+
+      STORIES.forEach(s => {
+        const p = prog[s.id];
+        if (!p || !p.done) return;
+        txt += `#${s.id} - ${s.title} (${s.theme})\n`;
+        txt += `Sentimentos escolhidos: ${(p.feelings || []).join(', ') || 'nenhum'}\n`;
+        if (p.contentResp) txt += `Resposta de conteúdo: ${p.contentResp}\n`;
+        if (p.feelingResp) txt += `Resposta de sentimentos: ${p.feelingResp}\n`;
+        if (p.notes) txt += `Anotações/dúvidas: ${p.notes}\n`;
+        txt += `Atualizado em: ${p.updatedAt || '-'}\n\n`;
+      });
+
+      downloadFile(txt, `resumo_${currentUser.email.split('@')[0]}.txt`, 'text/plain;charset=utf-8');
+    }
+
+    /* Admin App */
+    function openAdminApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('participantApp').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      switchAdminTab('overview');
+    }
+
+    function switchAdminTab(tab) {
+      ['overview', 'users', 'settings'].forEach(t => {
+        document.getElementById(`adminTab${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('active', t === tab);
+        document.getElementById(`adminPanel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'overview') renderAdminOverview();
+      if (tab === 'users') renderAdminUsers();
+    }
+
+    function renderAdminOverview() {
+      const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
+      const totalUsers = state.users.length;
+      const activeUsers = state.users.filter(u => u.status === 'ativo').length;
+      const totalDone = state.users.reduce((acc, u) => {
+        const p = state.progress[u.email] || {};
+        return acc + Object.values(p).filter(x => x && x.done).length;
+      }, 0);
+      const avgPct = totalUsers ? Math.round((totalDone / (totalUsers * STORIES.length)) * 100) : 0;
+
+      document.getElementById('adminStatsRow').innerHTML = `
+        <div class="stat-card"><span>Participantes</span><strong>${totalUsers}</strong></div>
+        <div class="stat-card"><span>Ativos</span><strong>${activeUsers}</strong></div>
+        <div class="stat-card"><span>Histórias concluídas (total)</span><strong>${totalDone}</strong></div>
+        <div class="stat-card"><span>Progresso médio</span><strong>${avgPct}%</strong></div>
+      `;
+
+      const tbody = document.getElementById('adminOverviewBody');
+      tbody.innerHTML = '';
+      state.users
+        .filter(u => !q || (u.name || '').toLowerCase().includes(q) || u.email.toLowerCase().includes(q))
+        .forEach(u => {
+          const p = state.progress[u.email] || {};
+          const doneCount = Object.values(p).filter(x => x && x.done).length;
+          const pct = Math.round((doneCount / STORIES.length) * 100);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${u.name || '-'}</td>
+            <td>${u.email}</td>
+            <td><span class="status-pill status-${u.status}">${u.status}</span></td>
+            <td>${doneCount} / ${STORIES.length}</td>
+            <td>${pct}%</td>
+            <td>${u.lastAccess || 'Ainda não acessou'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+    }
+
+    function renderAdminUsers() {
+      const toggle = document.getElementById('toggleRequireRegistered');
+      toggle.checked = state.requireRegisteredEmail;
+      document.getElementById('requireEmailLabel').textContent =
+        `Exigir e-mail pré-cadastrado: ${state.requireRegisteredEmail ? 'ATIVADO' : 'DESATIVADO'}`;
+
+      const tbody = document.getElementById('adminUsersBody');
+      tbody.innerHTML = '';
+      state.users.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${u.name || '-'}</td>
+          <td>${u.email}</td>
+          <td><span class="status-pill status-${u.status}">${u.status}</span></td>
+          <td style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${u.email}')">
+              ${u.status === 'ativo' ? 'Bloquear' : 'Ativar'}
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.email}')">Excluir</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleToggleRequireRegistered(checked) {
+      state.requireRegisteredEmail = !!checked;
+      saveState();
+      renderAdminUsers();
+    }
+
+    function handleAdminAddUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('newUserName').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim().toLowerCase();
+      if (state.users.some(u => u.email.toLowerCase() === email)) {
+        alert('Este e-mail já está cadastrado.');
+        return;
+      }
+      state.users.push({ email, name, status: 'ativo', lastAccess: '' });
+      saveState();
+      document.getElementById('newUserName').value = '';
+      document.getElementById('newUserEmail').value = '';
+      renderAdminUsers();
+    }
+
+    function toggleUserStatus(email) {
+      const u = state.users.find(x => x.email === email);
+      if (!u) return;
+      u.status = u.status === 'ativo' ? 'bloqueado' : 'ativo';
+      saveState();
+      renderAdminUsers();
+    }
+
+    function deleteUser(email) {
+      if (!confirm(`Deseja realmente excluir ${email}?`)) return;
+      state.users = state.users.filter(x => x.email !== email);
+      saveState();
+      renderAdminUsers();
+    }
+
+    function handleChangeAdminPin(e) {
+      e.preventDefault();
+      const cur = document.getElementById('currentAdminPin').value.trim();
+      const n1 = document.getElementById('newAdminPin').value.trim();
+      const n2 = document.getElementById('confirmAdminPin').value.trim();
+      const msg = document.getElementById('pinChangeMsg');
+
+      if (cur !== String(state.adminPin)) {
+        msg.textContent = 'PIN atual incorreto.';
+        msg.style.color = '#b93838';
+        return;
+      }
+      if (!/^\d{4,10}$/.test(n1)) {
+        msg.textContent = 'O novo PIN deve conter apenas números (4 a 10 dígitos).';
+        msg.style.color = '#b93838';
+        return;
+      }
+      if (n1 !== n2) {
+        msg.textContent = 'A confirmação não coincide com o novo PIN.';
+        msg.style.color = '#b93838';
+        return;
+      }
+
+      state.adminPin = n1;
+      saveState();
+      document.getElementById('currentAdminPin').value = '';
+      document.getElementById('newAdminPin').value = '';
+      document.getElementById('confirmAdminPin').value = '';
+      msg.textContent = 'PIN do administrador atualizado com sucesso!';
+      msg.style.color = '#166547';
+    }
+
+    function exportAdminCsv() {
+      let csv = 'Nome,Email,Status,Concluidas,Total,Progresso,UltimoAcesso\n';
+      state.users.forEach(u => {
+        const p = state.progress[u.email] || {};
+        const doneCount = Object.values(p).filter(x => x && x.done).length;
+        const pct = Math.round((doneCount / STORIES.length) * 100);
+        csv += `"${(u.name || '').replace(/"/g,'""')}","${u.email}","${u.status}",${doneCount},${STORIES.length},"${pct}%","${u.lastAccess || ''}"\n`;
+      });
+      downloadFile(csv, 'progressao_espelho_de_escuta.csv', 'text/csv;charset=utf-8');
+    }
+
+    function exportBackupJson() {
+      downloadFile(JSON.stringify(state, null, 2), 'backup_espelho_de_escuta.json', 'application/json');
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.users || !parsed.adminPin) throw new Error();
+          state = parsed;
+          saveState();
+          alert('Backup restaurado com sucesso!');
+          renderAdminOverview();
+          renderAdminUsers();
+        } catch {
+          alert('Arquivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    updateEmailRequirementHint();
+  </script>
+</body>
+</html>
